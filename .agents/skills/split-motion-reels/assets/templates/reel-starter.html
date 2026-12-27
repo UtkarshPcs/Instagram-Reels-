@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Split Motion Reel Starter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: radial-gradient(circle at 50% 35%, #ffffff 0%, #f5f5f2 72%, #efefeb 100%);
+      --card-bg: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --card-shadow: 0 24px 60px rgba(15, 23, 42, 0.08), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --ink-primary: #18181b;
+      --ink-muted: #b8b8be;
+      --accent-blue: #2563eb;
+      --accent-sky: #93c5fd;
+      --accent-amber: #f59e0b;
+      --accent-purple: #7c3aed;
+      --accent-red: #ef4444;
+      --accent-teal: #0d9488;
+      --mascot-orange: #d97757;
+    }
+
+    body[data-style="wireframe-mascot"] {
+      --bg-canvas: #ffffff;
+      --card-border: #18181b;
+      --card-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .frame {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+    }
+
+    /* Optional Top HUD (Style A) */
+    .top-hud {
+      position: absolute;
+      top: 190px;
+      left: 72px;
+      right: 72px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+    body[data-style="wireframe-mascot"] .top-hud { display: flex; }
+
+    .section-pill {
+      background: #0a0a0a;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-pill::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .counter-pill {
+      background: #ffffff;
+      border: 2px solid #18181b;
+      border-radius: 16px;
+      padding: 10px 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .counter-label { font-size: 15px; font-weight: 700; color: #737373; letter-spacing: 0.06em; }
+    .counter-val { font-size: 28px; font-weight: 900; color: #0a0a0a; }
+
+    /* Top Animation Stage */
+    .stage {
+      position: absolute;
+      top: 150px;
+      left: 64px;
+      right: 64px;
+      height: 790px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+    body[data-mode="faceless-mascot"] .stage {
+      top: 280px;
+      height: 1040px;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .saas-card {
+      width: 820px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 28px;
+      box-shadow: var(--card-shadow);
+      padding: 44px;
+    }
+
+    .source-note {
+      margin-top: 24px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 19px;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    /* Kinetic Caption Band */
+    .caption-band {
+      position: absolute;
+      top: 980px;
+      left: 90px;
+      right: 90px;
+      min-height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 30;
+    }
+
+    body[data-mode="aroll-split"] .caption-band {
+      top: 890px;
+    }
+
+    body[data-mode="faceless-mascot"] .caption-band {
+      top: 1380px;
+    }
+
+    .caption-text {
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: -0.025em;
+    }
+
+    body[data-mode="aroll-split"] .caption-text {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      padding: 16px 32px;
+      border-radius: 22px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.14);
+    }
+
+    body[data-style="wireframe-mascot"] .caption-text {
+      background: #0a0a0a;
+      color: #ffffff;
+      padding: 14px 28px;
+      border-radius: 20px;
+      font-size: 46px;
+      font-weight: 800;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.22);
+    }
+
+    .w-upcoming { color: var(--ink-muted); }
+    .w-spoken { color: var(--ink-primary); }
+    .w-accent { color: var(--accent-blue); }
+
+    body[data-style="wireframe-mascot"] .w-upcoming { color: #71717a; }
+    body[data-style="wireframe-mascot"] .w-spoken { color: #ffffff; }
+    body[data-style="wireframe-mascot"] .w-accent {
+      background: #ffffff;
+      color: #0a0a0a;
+      border-radius: 10px;
+      padding: 2px 12px;
+      display: inline-block;
+    }
+
+    /* Bottom Presenter Zone */
+    .presenter-zone {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 15;
+    }
+
+    /* Mode 1: Full 50/50 A-Roll Split */
+    body[data-mode="aroll-split"] .presenter-zone {
+      top: 960px;
+      height: 960px;
+      border-radius: 36px 36px 0 0;
+      overflow: hidden;
+      box-shadow: 0 -16px 40px rgba(15, 23, 42, 0.1);
+      background: #111114;
+    }
+    body[data-mode="aroll-split"] .presenter-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Mode 2 & 4: Floating Circular Bubble (A-Roll or Avatar) */
+    body[data-mode="aroll-bubble"] .presenter-zone,
+    body[data-mode="faceless-avatar"] .presenter-zone {
+      top: 1210px;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bubble-wrap {
+      width: 248px;
+      height: 248px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #ffffff;
+      border: 4px solid #18181b;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bubble-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Mode 3: Background-Removed Cutout */
+    body[data-mode="aroll-cutout"] .presenter-zone {
+      top: 1120px;
+      height: 800px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    body[data-mode="aroll-cutout"] .presenter-video {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    /* Mode 5: Faceless Mascot Only */
+    body[data-mode="faceless-mascot"] .presenter-zone {
+      display: none;
+    }
+  </style>
+</head>
+<body data-style="studio-saas" data-mode="aroll-split" data-fps="30" data-duration="15">
+  <div class="frame">
+    <!-- Top HUD (visible in Style A) -->
+    <header class="top-hud">
+      <div class="section-pill" id="hud-section">HOOK</div>
+      <div class="counter-pill">
+        <div>
+          <div class="counter-label" id="hud-label">ITEMS SORTED</div>
+          <div class="counter-val" id="hud-counter">0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top Half: Motion Graphics Stage -->
+    <main class="stage">
+      <section class="scene" id="scene-1" data-start="0" data-duration="5">
+        <div class="saas-card" id="hero-card">
+          <div style="font-size: 20px; font-weight: 700; letter-spacing: 0.08em; color: #71717a; text-transform: uppercase;">BENCHMARK REPORT</div>
+          <div style="font-size: 40px; font-weight: 800; margin-top: 8px;">Replace With Topic Headline</div>
+          <div style="font-size: 112px; font-weight: 900; color: var(--accent-blue); margin: 22px 0; font-variant-numeric: tabular-nums;" id="kpi-num">0+</div>
+          <div style="font-size: 26px; font-weight: 600; color: #52525b;">key metric tracked in this reel</div>
+        </div>
+        <div class="source-note">Source: Verified Primary Dataset</div>
+      </section>
+    </main>
+
+    <!-- Middle / Seam: Kinetic Captions -->
+    <div class="caption-band">
+      <div class="caption-text" id="caption-box">
+        <span class="w-spoken">Replace with </span>
+        <span class="w-accent">word-synced</span>
+        <span class="w-upcoming"> captions.</span>
+      </div>
+    </div>
+
+    <!-- Bottom Half: Presenter / A-Roll / Avatar -->
+    <div class="presenter-zone" id="presenter-zone">
+      <!-- For aroll-split or aroll-cutout: replace src with your A-roll path -->
+      <video class="presenter-video" src="./media/aroll-clean.mp4" playsinline muted></video>
+      <!-- For aroll-bubble or faceless-avatar, wrap video or SVG avatar inside .bubble-wrap -->
+    </div>
+  </div>
+
+  <script>
+    // Deterministic master GSAP timeline driven by HyperFrames seek time
+    const master = gsap.timeline({ paused: true });
+
+    master
+      .to("#scene-1", { opacity: 1, duration: 0.25 }, 0)
+      .from("#hero-card", { y: 32, scale: 0.94, opacity: 0, duration: 0.45, ease: "back.out(1.4)" }, 0.05)
+      .to({ val: 0 }, {
+        val: 115000,
+        duration: 0.85,
+        ease: "power2.out",
+        onUpdate: function () {
+          document.getElementById("kpi-num").textContent = Math.round(this.targets()[0].val).toLocaleString() + "+";
+        }
+      }, 0.2);
+
+    // HyperFrames deterministic seek hook
+    window.seekTo = (timeSec) => {
+      master.seek(timeSec, false);
+    };
+  </script>
+</body>
+</html>
